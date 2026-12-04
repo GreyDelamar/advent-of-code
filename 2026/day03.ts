@@ -1,43 +1,37 @@
 import { readGrid } from '../utils.ts'
 
 const grid2d = await readGrid({ day: 3, test: false })
-const flatGrid = grid2d.flat()
-
 const TREE = '#'
-const COLS = grid2d[0].length
-const ROWS = grid2d.length
 
-let count = 0
+function pt1() {
+    return grid2d.reduce((count, row, rowIdx) => {
+        for (const [p1Idx, p1] of row.entries()) {
+            if (p1 !== TREE) continue
 
-// skip the last row
-for (let TL = 0; TL < flatGrid.length - 1; TL++) {
-    const currRow = Math.floor(TL / COLS)
-    
-    const curr = flatGrid[TL];
-    if (curr !== TREE) continue
-    
-    for (let TR = TL + 1; TR < flatGrid.length; TR++) {
-        // break if we aren't on the same row anymore
-        if (TR >= ((currRow + 1) * COLS)) break
+            for (let p2Idx = p1Idx + 1; p2Idx < row.length; p2Idx++) {
+                const p2 = row[p2Idx]
+                const side = p2Idx - p1Idx
+                
+                const bottomRow = grid2d[rowIdx + side] as string[] | undefined // bottomRow can be out of bounds
+                
+                const p3 = bottomRow?.[p1Idx]
+                const p4 = bottomRow?.[p2Idx]
 
-        const search = flatGrid[TR];
-        if (search !== TREE) continue
+                if (![p2, p3, p4].every(v => v === TREE)) continue
 
-        const side = TR - TL
-        
-        // no enough rows remaining 
-        if (currRow + side >= ROWS) break
+                count++
+            }
+        }
 
-        const BL = TL + (side * COLS)
-        if (flatGrid[BL] !== TREE) continue
-
-        const BR = BL + side
-        if (flatGrid[BR] !== TREE) continue
-
-        count++
-    }
+        return count
+    }, 0)
 }
 
-
 console.log('~~~~~~~~~~~~~ Result 1 ~~~~~~~~~~~~~')
-console.log(count)
+console.log(pt1())
+
+function pt2() {}
+
+
+console.log('~~~~~~~~~~~~~ Result 2 ~~~~~~~~~~~~~')
+console.log(pt2())
